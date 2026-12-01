@@ -18,6 +18,12 @@ def _prune():
         if job['expires'] <= monotonic():
             job['task'].cancel()
             del _jobs[key]
+    # Completed jobs must not block new screenings for the entire retention hour.
+    while len(_jobs) >= MAX_JOBS:
+        settled = [key for key, job in _jobs.items() if job['status'] in {'COMPLETED', 'FAILED'}]
+        if not settled:
+            break
+        del _jobs[min(settled, key=lambda key: _jobs[key]['expires'])]
 
 
 async def _run(core, key, captured, refractions, name, age):
@@ -71,6 +77,7 @@ def install(core):
         captured = await _capture_uploads(images)
         # Recheck after upload awaits: concurrent retries must share one job.
         if key not in _jobs:
+            _prune()
             if len(_jobs) >= MAX_JOBS:
                 raise HTTPException(503, 'Screening is busy. Please retry shortly.')
             _jobs[key] = {'actor': actor, 'expires': monotonic() + TTL, 'status': 'PROCESSING',

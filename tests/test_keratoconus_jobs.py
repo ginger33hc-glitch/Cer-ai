@@ -56,3 +56,12 @@ def test_screening_job_progress_retries_and_ownership(monkeypatch):
         client.cookies.clear()
         assert client.get(url).status_code == 401
     jobs._jobs.clear()
+
+
+def test_completed_jobs_release_capacity_without_cancelling_active_work(monkeypatch):
+    jobs._jobs.clear()
+    monkeypatch.setattr(jobs, 'MAX_JOBS', 2)
+    jobs._jobs.update({'completed': {'expires': time.monotonic()+100, 'status': 'COMPLETED'}, 'running': {'expires': time.monotonic()+100, 'status': 'PROCESSING'}})
+    jobs._prune()
+    assert list(jobs._jobs) == ['running']
+    jobs._jobs.clear()
