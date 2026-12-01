@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
     "locale,width,needs_input",
     [("en", 1280, False), ("tr", 390, False), ("en", 1280, True), ("tr", 390, True)],
 )
-def test_screening_browser(locale, width, needs_input):
+@pytest.mark.parametrize("pdf_failure", [False, True])
+def test_screening_browser(locale, width, needs_input, pdf_failure):
     extracted, refs = fixture_case()
     result = evaluate_extracted(extracted, refs)
     result["archive"] = {"case_id": "synthetic-case", "revision_id": "synthetic-revision"}
@@ -60,7 +61,7 @@ def test_screening_browser(locale, width, needs_input):
             "localStorage.setItem('cerai-language'," + json.dumps(locale) + ");"
         )
         page = context.new_page()
-        errors, uploads = [], []
+        errors, uploads, polls, pdf_requests = [], [], [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
 
         def route(request):
@@ -70,43 +71,26 @@ def test_screening_browser(locale, width, needs_input):
                     content_type="text/html",
                     body=(ROOT / "static/keratoconus.html").read_text(),
                 )
-            elif path == "/static/keratoconus.js":
+            elif path in {"/static/keratoconus.js", "/static/keratoconus-report.js"}:
                 request.fulfill(
                     content_type="application/javascript",
-                    body=(ROOT / "static/keratoconus.js").read_text(),
+                    body=(ROOT / path.lstrip("/")).read_text(),
                 )
             elif path == "/archive/cases/synthetic-case/revisions/synthetic-revision/report/pdf":
-                request.fulfill(content_type="application/pdf", body=b"%PDF-1.4 synthetic report")
-            elif path == "/keratoconus/stream":
+                pdf_requests.append(request.request.url)
+                if pdf_failure and len(pdf_requests) == 1:
+                    request.fulfill(status=401, json={"detail": "Sign in required."})
+                else:
+                    request.fulfill(content_type="application/pdf", body=b"%PDF-1.4 synthetic report")
+            elif path == "/keratoconus/jobs":
                 uploads.append(request.request.post_data_buffer)
-                request.fulfill(
-                    content_type="application/x-ndjson",
-                    body="\n".join(
-                        json.dumps(event)
-                        for event in [
-                            {
-                                "type": "progress",
-                                "code": "ANALYZING_IMAGES",
-                                "percent": 30,
-                                "completed_images": 2,
-                                "total_images": 5,
-                            },
-                            {
-                                "type": "progress",
-                                "code": "CALCULATING_ASSESSMENT"
-                                if needs_input
-                                else "ARCHIVING",
-                                "percent": 85 if needs_input else 95,
-                            },
-                            {
-                                "type": "result",
-                                "percent": 85 if needs_input else 100,
-                                "result": pending if needs_input else result,
-                            },
-                        ]
-                    )
-                    + "\n",
-                )
+                request.fulfill(status=202, json={"job_id": "synthetic-job"})
+            elif path == "/keratoconus/jobs/synthetic-job":
+                polls.append(True)
+                if len(polls) < 3:
+                    request.fulfill(json={"status": "PROCESSING", "progress": {"code": "ANALYZING_IMAGES", "percent": len(polls)*20, "completed_images": len(polls), "total_images": 5}})
+                else:
+                    request.fulfill(json={"status": "COMPLETED", "progress": {"code": "WAITING_INPUT" if needs_input else "COMPLETED", "percent": 85 if needs_input else 100}, "result": pending if needs_input else result})
             elif path == "/keratoconus/complete":
                 payload = request.request.post_data_json
                 assert payload == {
@@ -119,7 +103,7 @@ def test_screening_browser(locale, width, needs_input):
                 request.fulfill(status=404, body="")
 
         page.route("**/*", route)
-        page.goto("http://cerai.test/keratoconus")
+        page.goto("https://cerai.test/keratoconus")
         expect(page.locator("h1")).to_have_text(
             "Keratokonus Tarama" if locale == "tr" else "Keratoconus Screening"
         )
@@ -144,6 +128,8 @@ def test_screening_browser(locale, width, needs_input):
         ]
         page.locator("#images").set_input_files(files)
         page.locator("#analyze").click()
+        expect(page.locator("#progressPercent")).to_have_text("20%")
+        expect(page.locator("#progressPercent")).to_have_text("40%")
         if needs_input:
             expect(page.locator("#completionPanel")).to_be_visible()
             expect(page.locator("#output")).to_be_hidden()
@@ -169,19 +155,32 @@ def test_screening_browser(locale, width, needs_input):
         expect(page.locator("#progressPercent")).to_have_text("100%")
         expect(page.locator("#progressBar")).to_have_attribute("value", "100")
         expect(page.locator("#pdfReport")).to_be_visible()
-        pdf_url = f"/archive/cases/synthetic-case/revisions/synthetic-revision/report/pdf?locale={locale}"
-        expect(page.locator("#openPDF")).to_have_attribute("href", pdf_url)
-        expect(page.locator("#openPDF")).to_have_attribute("target", "_blank")
-        expect(page.locator("#downloadPDF")).to_have_attribute("href", pdf_url)
+        if pdf_failure:
+            expect(page.locator("#pdfStatus")).to_contain_text("Oturumunuz" if locale == "tr" else "Your session expired")
+            expect(page.locator("#openPDF")).to_be_disabled()
+            assert page.url == "https://cerai.test/keratoconus"
+            expect(page.locator("#patientName")).to_have_value("SYNTHETIC PATIENT")
+            expect(page.locator("#results .NEGATIVE")).to_have_count(2)
+            page.locator("#retryPDF").click()
+        expect(page.locator("#openPDF")).to_be_enabled()
+        # All actions use the already authenticated PDF, never a protected navigation.
+        page.evaluate("window.open = (url) => { window.openedPDF = url; return {opener:null,addEventListener(){}}; }")
+        page.locator("#openPDF").click()
+        assert page.evaluate("window.openedPDF.startsWith('blob:')")
+        page.locator("#print").click()
+        assert page.url == "https://cerai.test/keratoconus"
+        expect(page.locator("#patientName")).to_have_value("SYNTHETIC PATIENT")
         with page.expect_download() as download_info:
             page.locator("#downloadPDF").click()
         download = download_info.value
         assert download.suggested_filename == "CER-AI_Keratoconus_Screening.pdf"
-        assert download.url.endswith(pdf_url)
+        assert download.url.startswith("blob:")
         alternate = "en" if locale == "tr" else "tr"
         page.locator("#language").select_option(alternate)
-        expect(page.locator("#downloadPDF")).to_have_attribute("href", pdf_url.replace(f"locale={locale}", f"locale={alternate}"))
+        expect(page.locator("#openPDF")).to_be_enabled()
+        assert pdf_requests[-1].endswith(f"locale={alternate}")
         page.locator("#language").select_option(locale)
+        expect(page.locator("#openPDF")).to_be_enabled()
         assert b"patient_name" in uploads[0] and b"SYNTHETIC PATIENT" in uploads[0]
         assert b"patient_age" in uploads[0]
         assert len(uploads) == 1

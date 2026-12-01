@@ -102,6 +102,8 @@ def install(core):
         response = await asyncio.to_thread(assessment_workflow.complete, core, payload)
         return screening_payload(response)
 
+    from .jobs import install as install_jobs
+    install_jobs(core)
     core._cerai_keratoconus_module_installed = True
 
 

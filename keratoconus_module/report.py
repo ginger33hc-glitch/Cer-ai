@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reports import PDF_UNICODE_REGULAR, PDF_UNICODE_BOLD
 
 
@@ -80,8 +80,10 @@ def build_screening_pdf(snapshot):
         pagesize=A4,
         leftMargin=38,
         rightMargin=38,
-        topMargin=32,
-        bottomMargin=32,
+        topMargin=70,
+        bottomMargin=48,
+        title="CER-AI | Keratoconus Screening",
+        author="CER-AI",
     )
     story = [
         para(
@@ -101,7 +103,26 @@ def build_screening_pdf(snapshot):
         else snapshot.get("notice", "")
     )
     story += [para(notice)]
+    # Shared clinical report order: patient, bilateral summary, warnings, eye details.
+    summary = [[para("Parametre" if tr else "Parameter"), para("Sağ göz — OD" if tr else "Right eye — OD"), para("Sol göz — OS" if tr else "Left eye — OS")]]
+    eyes = {eye["eye"]: eye for eye in snapshot.get("eyes", [])}
+    summary_fields = [
+        ("Sonuç" if tr else "Result", lambda e: labels.get(e.get("screening_result"), "—")),
+        ("Final BAD-D", lambda e: (e.get("bad_d") or {}).get("value", "—")),
+        ("NICE", lambda e: (e.get("nice") or {}).get("total", "—")),
+        ("PS3 HIGH / MODERATE", lambda e: f"{(e.get('ps3') or {}).get('high_count', '—')} / {(e.get('ps3') or {}).get('moderate_count', '—')}"),
+        ("I-S (D)", lambda e: (e.get("measurements") or {}).get("I_S", "—")),
+        ("En ince pakimetri (µm)" if tr else "Thinnest pachymetry (µm)", lambda e: (e.get("measurements") or {}).get("pachy_thinnest_um", "—")),
+    ]
+    for label, value in summary_fields:
+        summary.append([para(label), *[para(value(eyes[eye]) if eye in eyes else "—") for eye in ("OD", "OS")]])
+    table = Table(summary, colWidths=[doc.width * .4, doc.width * .3, doc.width * .3], repeatRows=1)
+    table.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#eaf1f6")), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), .3, colors.HexColor("#c7d5de")), ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]))
+    story.extend([Spacer(1, 12), table])
+    for warning in list(snapshot.get("issues", [])) + list(snapshot.get("warnings", [])):
+        story.append(para(warning))
     for eye in snapshot.get("eyes", []):
+        story.append(PageBreak())
         story += [para(f"{eye['eye']} — {labels[eye['screening_result']]}", heading)]
         ref = eye.get("refraction") or {}
         story += [
@@ -120,7 +141,7 @@ def build_screening_pdf(snapshot):
         story.append(para("Scoring breakdown (canonical clinical engine)" if not tr else "Puanlama ayrıntıları (kanonik klinik motor)", heading))
         score_table = Table(
             [[para(key), para(value)] for key, value in _score_rows(eye, tr)],
-            colWidths=[175, 265],
+            colWidths=[doc.width * .4, doc.width * .6],
             hAlign="LEFT",
             repeatRows=0,
         )
@@ -143,7 +164,7 @@ def build_screening_pdf(snapshot):
             for key, value in (eye.get("measurements") or {}).items()
         ]
         if rows:
-            table = Table(rows, colWidths=[330, 110], hAlign="LEFT")
+            table = Table(rows, colWidths=[doc.width * .7, doc.width * .3], hAlign="LEFT")
             table.setStyle(
                 TableStyle(
                     [
@@ -164,5 +185,17 @@ def build_screening_pdf(snapshot):
     ):
         story.append(para(warning))
     story.append(para(str(snapshot.get("versions", {}))))
-    doc.build(story)
+    def page_frame(canvas, document):
+        canvas.saveState()
+        width, height = A4
+        canvas.setFillColor(colors.HexColor("#173b57"))
+        canvas.setFont(PDF_UNICODE_BOLD, 15)
+        canvas.drawString(38, height - 36, "CER-AI | " + ("Keratokonus tarama raporu" if tr else "Keratoconus screening report"))
+        canvas.setStrokeColor(colors.HexColor("#c7d5de"))
+        canvas.line(38, height - 49, width - 38, height - 49)
+        canvas.setFont(PDF_UNICODE_REGULAR, 8)
+        canvas.drawString(38, 29, "Karar desteği • Son değerlendirme hekime aittir." if tr else "Decision support • Final review rests with the physician.")
+        canvas.drawRightString(width - 38, 29, ("Sayfa " if tr else "Page ") + str(document.page))
+        canvas.restoreState()
+    doc.build(story, onFirstPage=page_frame, onLaterPages=page_frame)
     return stream.getvalue()

@@ -68,7 +68,7 @@ PROTECTED_PATHS = frozenset({
     "/demo-admin",
     "/demo-access/status",
 })
-PROTECTED_PREFIXES = ("/iol/jobs", "/archive/", "/analysis/jobs", "/demo-access/admin/")
+PROTECTED_PREFIXES = ("/keratoconus/jobs", "/iol/jobs", "/archive/", "/analysis/jobs", "/demo-access/admin/")
 
 _rate_lock = RLock()
 _analysis_starts: deque[float] = deque()
@@ -166,7 +166,7 @@ def _is_protected_path(path: str) -> bool:
 
 
 def _request_limit(path: str) -> int:
-    return MAX_REQUEST_BYTES if path in {"/analyze", "/analysis/jobs", "/iol/extract", "/keratoconus/analyze", "/keratoconus/stream"} else MAX_JSON_REQUEST_BYTES
+    return MAX_REQUEST_BYTES if path in {"/analyze", "/analysis/jobs", "/iol/extract", "/keratoconus/analyze", "/keratoconus/stream", "/keratoconus/jobs"} else MAX_JSON_REQUEST_BYTES
 
 
 def _secure_response(response, path: str):
