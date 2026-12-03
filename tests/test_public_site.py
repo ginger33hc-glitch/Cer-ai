@@ -97,7 +97,7 @@ def test_public_homepage_identifies_software_and_clinical_author():
         assert by_type["Person"]["sameAs"] == [
             "https://www.linkedin.com/in/huseyin-cengiz-md-881b9797/"
         ]
-        assert by_type["MedicalWebPage"]["dateModified"] == "2026-11-04"
+        assert by_type["MedicalWebPage"]["dateModified"] == "2026-12-03"
         from xml.etree import ElementTree
         sitemap = ElementTree.fromstring(client.get("/sitemap.xml").text)
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
