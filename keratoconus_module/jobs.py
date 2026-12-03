@@ -10,6 +10,7 @@ from .web import screening_events, validate_refractions
 
 _jobs = {}
 TTL = 3600
+# Limit active screenings, independently of retained results.
 MAX_JOBS = 64
 
 
@@ -18,12 +19,12 @@ def _prune():
         if job['expires'] <= monotonic():
             job['task'].cancel()
             del _jobs[key]
-    # Completed jobs must not block new screenings for the entire retention hour.
-    while len(_jobs) >= MAX_JOBS:
-        settled = [key for key, job in _jobs.items() if job['status'] in {'COMPLETED', 'FAILED'}]
-        if not settled:
-            break
-        del _jobs[min(settled, key=lambda key: _jobs[key]['expires'])]
+
+
+def _active_jobs():
+    # Keep terminal results (including unread ones) until their TTL expires.
+    # Polling and retries must not evict a result to admit another screening.
+    return sum(job['status'] not in {'COMPLETED', 'FAILED'} for job in _jobs.values())
 
 
 async def _run(core, key, captured, refractions, name, age):
@@ -72,13 +73,13 @@ def install(core):
         _prune()
         if key in _jobs:
             return JSONResponse({'job_id': key}, status_code=202)
-        if len(_jobs) >= MAX_JOBS:
+        if _active_jobs() >= MAX_JOBS:
             raise HTTPException(503, 'Screening is busy. Please retry shortly.')
         captured = await _capture_uploads(images)
         # Recheck after upload awaits: concurrent retries must share one job.
         if key not in _jobs:
             _prune()
-            if len(_jobs) >= MAX_JOBS:
+            if _active_jobs() >= MAX_JOBS:
                 raise HTTPException(503, 'Screening is busy. Please retry shortly.')
             _jobs[key] = {'actor': actor, 'expires': monotonic() + TTL, 'status': 'PROCESSING',
                           'progress': {'code': 'UPLOAD_COMPLETE', 'percent': 10}}
