@@ -868,6 +868,18 @@ def _nav(locale: str, current_path: str) -> str:
     return f"""<header class="learning-header"><div class="learning-wrap learning-nav"><a class="learning-brand" href="/">CER-AI</a><nav aria-label="{aria}"><a href="{_path(locale, '/learning-center')}">{labels[0]}</a><a href="/clinical-evidence">{labels[1]}</a><a href="/references">{labels[2]}</a><a class="language-link" hreflang="{'en' if locale == 'tr' else 'tr'}" lang="{'en' if locale == 'tr' else 'tr'}" href="{switch_path}">{labels[4]}</a><a class="learning-app-link" href="/app">{labels[3]}</a></nav></div></header>"""
 
 
+def render_turkish_guides() -> str:
+    """Visible, server-rendered routes to the Turkish physician guides."""
+    return '''<section class="learning-wrap wrap" lang="tr" id="turkish-clinical-guides">
+<h2>Türkçe klinik bilgi ve kullanım rehberleri</h2>
+<nav aria-label="Türkçe klinik rehberler"><ul>
+<li><a href="/tr/keratokonus-tarama">Keratokonus tarama testi ve Pentacam değerlendirmesi</a></li>
+<li><a href="/tr/korneal-ektazi-risk-degerlendirmesi">Refraktif cerrahi öncesi korneal ektazi risk analizi</a></li>
+<li><a href="/tr/akilli-mercek-iol-hesaplama">Göz içi mercek seçimi ve IOL hesaplama iş akışı</a></li>
+<li><a href="/tr/learning/cer-ai-methodology">CER-AI değerlendirme yöntemi ve sınırları</a></li>
+</ul></nav></section>'''
+
+
 def _footer(locale: str) -> str:
     if locale == "tr":
         principle = "Eğitim bilimi açıklar; yapılandırılmış değerlendirmeyi CER-AI uygulaması yapar. Eğitim içeriği muayene, görüntü kalitesi incelemesi, klinik karar veya cerrah sorumluluğunun yerini tutmaz."
@@ -875,7 +887,8 @@ def _footer(locale: str) -> str:
     else:
         principle = "Education explains the science; the CER-AI application performs the structured assessment. Educational content does not replace examination, image-quality review, clinical judgment, or surgeon responsibility."
         rights = "CER-AI is owned and developed by Hüseyin Cengiz, M.D. © 2026 All rights reserved."
-    return f"""<footer class="learning-footer"><div class="learning-wrap"><strong>CER-AI Learning Center</strong><p>{principle}</p><p class="learning-rights">{rights}</p></div></footer>"""
+    guides = render_turkish_guides() if locale == "tr" else ""
+    return f"""<footer class="learning-footer">{guides}<div class="learning-wrap"><strong>CER-AI Learning Center</strong><p>{principle}</p><p class="learning-rights">{rights}</p></div></footer>"""
 
 
 def _breadcrumb(items: tuple[tuple[str, str], ...]) -> str:
@@ -1003,7 +1016,9 @@ def render_topic(base: str, robots: str, topic: Topic, locale: str = "en") -> st
         "isPartOf": {"@id": f"{base}{_path(locale, '/learning-center')}#page"},
         "inLanguage": locale,
         "author": {"@id": f"{base}/#clinical-author"},
-        "dateModified": "2026-11-24" if topic.slug == "borderline-surgical-decisions" else "2026-09-11",
+        "dateModified": ("2026-12-03" if locale == "tr" and topic.slug == "cer-ai-methodology"
+                         else "2026-11-24" if topic.slug == "borderline-surgical-decisions"
+                         else "2026-09-11"),
         "copyrightHolder": {"@type": "Person", "name": "Hüseyin Cengiz, M.D."},
         "copyrightYear": 2026,
     }
@@ -1030,7 +1045,7 @@ def render_topic(base: str, robots: str, topic: Topic, locale: str = "en") -> st
     assessment_link = ""
     if topic.slug in {"corneal-ectasia-basics", "pentacam-education"}:
         if locale == "tr":
-            assessment_link = '<section class="assessment-context"><h2>Kavramlardan yapılandırılmış değerlendirmeye</h2><p>Bu eğitim modülünü hekimlere yönelik <a href="/corneal-ectasia-risk-assessment">CER-AI korneal ektazi risk değerlendirmesi</a> genel bakışıyla ilişkilendirin. Topografi ve tomografi, daha geniş preoperatif ektazi tarama iş akışının farklı kanıt kanallarıdır.</p></section>'
+            assessment_link = '<section class="assessment-context"><h2>Kavramlardan yapılandırılmış değerlendirmeye</h2><p>Bu eğitim modülünü hekimlere yönelik <a href="/tr/korneal-ektazi-risk-degerlendirmesi">CER-AI korneal ektazi risk değerlendirmesi</a> genel bakışıyla ilişkilendirin. Topografi ve tomografi, daha geniş preoperatif ektazi tarama iş akışının farklı kanıt kanallarıdır.</p></section>'
         else:
             assessment_link = '<section class="assessment-context"><h2>From concepts to structured assessment</h2><p>Connect this educational module to the physician-focused <a href="/corneal-ectasia-risk-assessment">CER-AI corneal ectasia risk assessment</a> overview. Corneal topography and tomography are distinct evidence channels within the broader preoperative ectasia screening workflow.</p></section>'
     return f"""<!doctype html><html lang="{locale}"><head>{_head(base, path, topic.title, topic.description, robots, schema, locale)}</head><body>{_nav(locale, path)}<main>

@@ -477,7 +477,7 @@ def test_iol_locales_have_consistent_metadata_and_crawlable_links(public_app, pa
     descriptions = [a['content'] for a in page.attributes('meta') if a.get('name') == 'description']
     assert descriptions == [schema['description']]
     assert title == schema['name']
-    lastmod = '2026-11-23'
+    lastmod = '2026-12-03' if language == 'tr' else '2026-11-23'
     assert f'<loc>https://cer-ai.com{path}</loc><lastmod>{lastmod}</lastmod>' in sitemap.text
     if language == 'tr':
         for phrase in ('göz içi mercek', 'akıllı mercek'):

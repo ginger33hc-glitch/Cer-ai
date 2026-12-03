@@ -13,7 +13,12 @@ BASES = {
     "production": "https://cer-ai.com",
     "staging": "https://cer-ai-staging-staging.up.railway.app",
 }
-PATHS = ("/", "/corneal-ectasia-risk-assessment", "/robots.txt", "/sitemap.xml")
+PATHS = (
+    "/", "/corneal-ectasia-risk-assessment",
+    "/tr/keratokonus-tarama", "/tr/korneal-ektazi-risk-degerlendirmesi",
+    "/tr/akilli-mercek-iol-hesaplama", "/tr/learning/cer-ai-methodology",
+    "/robots.txt", "/sitemap.xml",
+)
 MAX_BYTES = 1024 * 1024
 
 

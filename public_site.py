@@ -25,6 +25,7 @@ from public_education import (
     render_faq,
     render_hub,
     render_topic,
+    render_turkish_guides,
 )
 
 
@@ -58,14 +59,15 @@ _PUBLIC_PAGE_LASTMOD = {
     "/tr/learning/borderline-surgical-decisions": "2026-11-24",
     "/tr/learning-center": "2026-11-24",
     "/learning-center": "2026-11-24",
-    '/tr/keratokonus-tarama': "2026-11-25",
+    '/tr/keratokonus-tarama': "2026-12-03",
     '/keratoconus-screening': "2026-11-25",
     "/about/huseyin-cengiz": "2026-10-11",
-    "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-11-25",
-    "/": "2026-11-04",
+    "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-12-03",
+    "/": "2026-12-03",
     "/corneal-ectasia-risk-assessment": "2026-11-25",
     "/iol-calculation-software": "2026-11-23",
-    "/tr/akilli-mercek-iol-hesaplama": "2026-11-23",
+    "/tr/akilli-mercek-iol-hesaplama": "2026-12-03",
+    "/tr/learning/cer-ai-methodology": "2026-12-03",
     "/toric-iol-calculator": "2026-10-12",
     "/tr/torik-mercek-hesaplayici": "2026-10-12",
     "/clinical-evidence": "2026-09-12",
@@ -795,6 +797,7 @@ def _discovery_head(base: str, *, robots_directive: str) -> str:
 
 def _render_public_home(request: Request) -> HTMLResponse:
     html = _PUBLIC_HOME.read_text(encoding="utf-8")
+    html = html.replace("</main>", render_turkish_guides() + "</main>", 1)
     html = _apply_pwa_identity(html, request)
     directive = _robots_directive(request)
     discovery = _discovery_head(_site_base(request), robots_directive=directive)
@@ -947,6 +950,12 @@ def _render_public_page(path: Path, request: Request, canonical_path: str) -> HT
     discovery = _public_page_discovery_head(_site_base(request), canonical_path)
     if discovery and 'id="cerai-page-discovery"' not in html:
         html = html.replace("</head>", f"{discovery}</head>", 1)
+    if canonical_path in {
+        "/tr/keratokonus-tarama",
+        "/tr/korneal-ektazi-risk-degerlendirmesi",
+        "/tr/akilli-mercek-iol-hesaplama",
+    }:
+        html = html.replace("</main>", render_turkish_guides() + "</main>", 1)
     return HTMLResponse(html, headers={"X-Robots-Tag": directive})
 
 
@@ -1111,14 +1120,34 @@ def _sitemap_xml(base: str) -> str:
         path = url.removeprefix(base)
         return _PUBLIC_PAGE_LASTMOD.get(path, _PUBLIC_CONTENT_LASTMOD)
 
+    listed_paths = {url.removeprefix(base) for url, _ in urls}
+
+    def alternates(url: str) -> str:
+        path = url.removeprefix(base)
+        metadata = _PUBLIC_PAGE_METADATA.get(path, {})
+        counterpart = metadata.get("alternate_path")
+        if path.startswith("/tr/learning"):
+            counterpart = path[3:]
+        elif path.startswith("/learning"):
+            counterpart = "/tr" + path
+        if not counterpart or counterpart not in listed_paths:
+            return ""
+        language = "tr" if path.startswith("/tr/") else "en"
+        other_language = "en" if language == "tr" else "tr"
+        return "".join(
+            f'<xhtml:link rel="alternate" hreflang="{lang}" href="{base}{target}"/>'
+            for lang, target in ((language, path), (other_language, counterpart))
+        )
+
     body = "".join(
         f"<url><loc>{url}</loc><lastmod>{lastmod(url)}</lastmod>"
-        f"<changefreq>weekly</changefreq><priority>{priority}</priority></url>"
+        f"{alternates(url)}<changefreq>weekly</changefreq><priority>{priority}</priority></url>"
         for url, priority in urls
     )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
         f"{body}</urlset>"
     )
 
