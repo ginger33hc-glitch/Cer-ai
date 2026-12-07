@@ -453,6 +453,24 @@ def test_learning_center_documents_current_scoring_and_report_pipeline():
                 assert phrase in response.text
 
 
+def test_erss_learning_tables_show_current_bands_and_separate_stop_rule():
+    cases = (
+        ("/learning/randleman-erss", "Age", "&gt;29; &gt;25 to 29; &gt;21 to 25; 18 to 21 years",
+         "Thinnest pachymetry", "&gt;510; &gt;480 to 510; &gt;450 to 480; &lt;=450 µm",
+         "Preoperative pachymetry &lt;480 µm triggers an independent CER-AI STOP-DEFER regardless of the ERSS score."),
+        ("/tr/learning/randleman-erss", "Yaş", "&gt;29; &gt;25–29; &gt;21–25; 18–21 yıl",
+         "En ince pakimetri", "&gt;510; &gt;480–510; &gt;450–480; &lt;=450 µm",
+         "Ameliyat öncesi pakimetri &lt;480 µm ise, ERSS puanından bağımsız olarak CER-AI STOP-DEFER kuralı uygulanır."),
+    )
+    with TestClient(canonical_engine.app, base_url="https://cer-ai.com") as client:
+        for path, age, age_bands, thickness, thickness_bands, stop in cases:
+            response = client.get(path)
+            assert response.status_code == 200
+            assert f"<tr><td>{age}</td><td>{age_bands}</td><td>0; 1; 2; 3</td></tr>" in response.text
+            assert f"<tr><td>{thickness}</td><td>{thickness_bands}</td><td>0; 2; 3; 4</td></tr>" in response.text
+            assert stop in response.text
+
+
 def test_project_guidance_matches_current_dispositions_and_named_sign_in():
     readme = Path("README.md").read_text(encoding="utf-8")
     homepage = Path("static/public-home.html").read_text(encoding="utf-8")
