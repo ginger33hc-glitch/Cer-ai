@@ -580,10 +580,10 @@ TECHNICAL_TABLES = {
             ("CER-AI ERSS component scoring", ("Component", "Current operational rule", "Points"), (
                 ("Topography", "Normal/symmetric; asymmetric bow-tie; inferior steepening/SRAX; abnormal/ectatic", "0; 1; 3; 4"),
                 ("LASIK RSB or PRK RST", ">=300; 280 to <300; 260 to <280; 240 to <260; <240 µm", "0; 1; 2; 3; 4"),
-                ("Age", ">=21; 19 to <21; 18 to <19 years", "0; 2; 3"),
-                ("Thinnest pachymetry", ">=510; 500 to <510; 480 to <500 µm", "0; 1; 2"),
+                ("Age", ">29; >25 to 29; >21 to 25; 18 to 21 years", "0; 1; 2; 3"),
+                ("Thinnest pachymetry", ">510; >480 to 510; >450 to 480; <=450 µm", "0; 2; 3; 4"),
                 ("Manifest MRSE", ">=-8; <-8 to >=-10; <-10 to >=-12; <-12 to >=-14; <-14 D", "0; 1; 2; 3; 4"),
-            ), "Age <18 is incomplete. Pachymetry <480 µm is not assigned an ERSS row score because it is an independent CER-AI STOP-DEFER. PRK uses RST for the tissue row; its independent RST hard stop is <310 µm."),
+            ), "Age <18 is incomplete. In CER-AI, exactly 450 µm scores 4 and exactly 510 µm scores 2. Preoperative pachymetry <480 µm triggers an independent CER-AI STOP-DEFER regardless of the ERSS score. PRK uses RST for the tissue row; its independent RST hard stop is <310 µm."),
             ("From ERSS total to CER-AI pathway result", ("ERSS total", "CER-AI result", "Report behavior"), (
                 ("0–2", "PASS", "Five rows, total, topography category, and disposition are reported."),
                 ("3", "CAUTION", "Requires explicit surgeon review; does not alone impose the global final result."),
@@ -718,10 +718,10 @@ TECHNICAL_TABLES = {
             ("CER-AI ERSS bileşen puanlaması", ("Bileşen", "Güncel operasyonel kural", "Puan"), (
                 ("Topografi", "Normal/simetrik; asimetrik papyon; inferior dikleşme/SRAX; anormal/ektatik", "0; 1; 3; 4"),
                 ("LASIK RSB veya PRK RST", ">=300; 280–<300; 260–<280; 240–<260; <240 µm", "0; 1; 2; 3; 4"),
-                ("Yaş", ">=21; 19–<21; 18–<19 yıl", "0; 2; 3"),
-                ("En ince pakimetri", ">=510; 500–<510; 480–<500 µm", "0; 1; 2"),
+                ("Yaş", ">29; >25–29; >21–25; 18–21 yıl", "0; 1; 2; 3"),
+                ("En ince pakimetri", ">510; >480–510; >450–480; <=450 µm", "0; 2; 3; 4"),
                 ("Manifest MRSE", ">=-8; <-8–>=-10; <-10–>=-12; <-12–>=-14; <-14 D", "0; 1; 2; 3; 4"),
-            ), "18 yaş altı tamamlanmamıştır. <480 µm pakimetri, bağımsız CER-AI STOP-DEFER olduğu için ERSS satır puanı almaz. PRK doku satırında RST kullanır; bağımsız PRK RST durdurma sınırı <310 µm'dir."),
+            ), "18 yaş altında değerlendirme tamamlanmaz. CER-AI’da tam 450 µm 4, tam 510 µm 2 puandır. Ameliyat öncesi pakimetri <480 µm ise, ERSS puanından bağımsız olarak CER-AI STOP-DEFER kuralı uygulanır. PRK doku satırında RST kullanır; bağımsız PRK RST durdurma sınırı <310 µm'dir."),
             ("ERSS toplamından CER-AI yol sonucuna", ("ERSS toplamı", "CER-AI sonucu", "Rapor davranışı"), (
                 ("0–2", "PASS", "Beş satır, toplam, topografi kategorisi ve karar raporlanır."),
                 ("3", "CAUTION", "Açık cerrah incelemesi ister; tek başına genel nihai sonucu dayatmaz."),
