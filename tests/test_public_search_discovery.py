@@ -238,7 +238,7 @@ def test_production_canonical_and_real_software_identity_remain_intact(public_ap
         (
             "/corneal-ectasia-risk-assessment",
             "MedicalWebPage",
-            "Refractive Surgery Risk Analysis & Screening Software | CER-AI",
+            "Preoperative Refractive Surgery Risk Screening Software | CER-AI",
         ),
         (
             "/iol-calculation-software",
@@ -293,7 +293,7 @@ def test_static_public_pages_have_page_specific_discovery_identity(
     assert schema["url"] == f"https://cer-ai.com{path}"
     assert schema["name"] == title
     expected_date = {
-        "/corneal-ectasia-risk-assessment": "2026-11-25",
+        "/corneal-ectasia-risk-assessment": "2026-12-16",
         "/iol-calculation-software": "2026-11-23",
         "/toric-iol-calculator": "2026-10-12",
         "/clinical-evidence": "2026-09-12",
@@ -527,3 +527,35 @@ def test_turkish_toric_route_is_indexable_and_has_reciprocal_language_links(publ
     assert 'public-i18n.js' not in english.text
     with TestClient(public_app, base_url='https://cer-ai-staging.up.railway.app') as client:
         assert client.get(path).headers['x-robots-tag'] == 'noindex,nofollow'
+
+
+@pytest.mark.parametrize("path,title,phrases", [
+    ("/corneal-ectasia-risk-assessment", "Preoperative Refractive Surgery Risk Screening Software | CER-AI", (
+        "preoperative refractive surgery risk screening software",
+        "LASIK eligibility screening software",
+        "refractive surgery risk assessment program",
+        "AI-assisted refractive surgery screening software",
+        "AI-based refractive surgery screening software",
+        "a reassuring score is not surgical clearance",
+    )),
+    ("/tr/korneal-ektazi-risk-degerlendirmesi", "Preoperatif Refraktif Cerrahi Risk Tarama Programı | CER-AI", (
+        "preoperatif refraktif cerrahi risk tarama programı",
+        "LASIK uygunluk taraması",
+        "yapay zekâ destekli refraktif cerrahi taraması",
+        "son karar göz cerrahına aittir",
+    )),
+])
+def test_refractive_screening_search_intent(public_app, path, title, phrases):
+    with TestClient(public_app, base_url="https://cer-ai.com") as client:
+        response = client.get(path)
+        sitemap = client.get("/sitemap.xml")
+    assert response.status_code == 200
+    assert response.headers["x-robots-tag"].startswith("index,follow")
+    html = response.text
+    assert re.search(r"<title>(.*?)</title>", html)[1] == title
+    for phrase in phrases:
+        assert phrase.casefold() in html.casefold()
+    schema = json.loads(re.search(r'<script id="cerai-page-discovery" type="application/ld\+json">(.*?)</script>', html, re.S)[1])
+    assert schema["name"] == title
+    assert schema["dateModified"] == "2026-12-16"
+    assert f"<loc>https://cer-ai.com{path}</loc><lastmod>2026-12-16</lastmod>" in sitemap.text

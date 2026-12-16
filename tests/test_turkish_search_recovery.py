@@ -59,7 +59,8 @@ def test_sitemap_language_pairs_are_reciprocal_and_resolve(client):
                       for link in entry.findall("{http://www.w3.org/1999/xhtml}link")}
             assert actual == expected
             assert client.get(path).status_code == 200
-        assert entries[BASE + tr].find("{*}lastmod").text == "2026-12-03"
+        expected_lastmod = "2026-12-16" if tr == "/tr/korneal-ektazi-risk-degerlendirmesi" else "2026-12-03"
+        assert entries[BASE + tr].find("{*}lastmod").text == expected_lastmod
 
 
 def test_preview_cannot_publish_indexable_turkish_pages(client):
