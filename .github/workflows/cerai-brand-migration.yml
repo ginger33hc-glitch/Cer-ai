@@ -42,6 +42,7 @@ jobs:
           # These are technical compatibility identifiers, not product branding.
           technical_compatibility_identifiers = (
               'X-CERAI-Access-Key',
+              'X-CERAI-Origin-Secret',
               'X-CERAI-Archive-Status',
               'X-CERAI-Case-ID',
               'X-CERAI-Revision-ID',
