@@ -15,6 +15,7 @@ import reports
 import assessment_workflow  # noqa: E402
 import user_access  # noqa: E402
 import operational_security  # noqa: E402
+from origin_guard import OriginGuard  # noqa: E402
 import public_site  # noqa: E402
 import analysis_job_service  # noqa: E402
 import case_archive  # noqa: E402
@@ -84,6 +85,8 @@ def compose(version: str):
     research_export.install(core, archive_runtime)
     demo_access.install(core)
     named_user_ui.install(core)
+    # Added last: validate the origin hop before page gates or clinical handlers.
+    core.app.add_middleware(OriginGuard)
 
 
     app.state.cerai_canonical_runtime_ready = True
