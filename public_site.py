@@ -147,6 +147,7 @@ _PUBLIC_PAGE_METADATA = {
             "LASIK eligibility screening software",
             "refractive surgery risk assessment program",
             "AI-assisted refractive surgery screening software",
+            "AI-based refractive surgery screening software",
             "LASIK screening software", "LASIK screening program",
             "PRK screening software", "PRK screening program",
             "SMILE screening software", "SMILE ectasia risk assessment",

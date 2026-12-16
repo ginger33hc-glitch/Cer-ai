@@ -535,6 +535,7 @@ def test_turkish_toric_route_is_indexable_and_has_reciprocal_language_links(publ
         "LASIK eligibility screening software",
         "refractive surgery risk assessment program",
         "AI-assisted refractive surgery screening software",
+        "AI-based refractive surgery screening software",
         "a reassuring score is not surgical clearance",
     )),
     ("/tr/korneal-ektazi-risk-degerlendirmesi", "Preoperatif Refraktif Cerrahi Risk Tarama Programı | CER-AI", (
@@ -554,7 +555,7 @@ def test_refractive_screening_search_intent(public_app, path, title, phrases):
     assert re.search(r"<title>(.*?)</title>", html)[1] == title
     for phrase in phrases:
         assert phrase.casefold() in html.casefold()
-    schema = json.loads(re.search(r'<script id="cerai-page-discovery" type="application/ld\\+json">(.*?)</script>', html, re.S)[1])
+    schema = json.loads(re.search(r'<script id="cerai-page-discovery" type="application/ld\+json">(.*?)</script>', html, re.S)[1])
     assert schema["name"] == title
     assert schema["dateModified"] == "2026-12-16"
     assert f"<loc>https://cer-ai.com{path}</loc><lastmod>2026-12-16</lastmod>" in sitemap.text
