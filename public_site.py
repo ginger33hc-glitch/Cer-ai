@@ -62,9 +62,9 @@ _PUBLIC_PAGE_LASTMOD = {
     '/tr/keratokonus-tarama': "2026-12-03",
     '/keratoconus-screening': "2026-11-25",
     "/about/huseyin-cengiz": "2026-10-11",
-    "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-12-03",
+    "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-12-16",
     "/": "2026-12-03",
-    "/corneal-ectasia-risk-assessment": "2026-11-25",
+    "/corneal-ectasia-risk-assessment": "2026-12-16",
     "/iol-calculation-software": "2026-11-23",
     "/tr/akilli-mercek-iol-hesaplama": "2026-12-03",
     "/tr/learning/cer-ai-methodology": "2026-12-03",
@@ -106,11 +106,12 @@ _PUBLIC_PAGE_METADATA = {
     },
     "/tr/korneal-ektazi-risk-degerlendirmesi": {
         "schema_type": "MedicalWebPage",
-        "title": "Refraktif Cerrahi Risk Analizi ve Tarama Yazılımı | CER-AI",
-        "description": "CER-AI refraktif cerrahi risk analizi yazılımı, tarama programı ve testi: LASIK, PRK, SMILE ve göz çizdirme öncesi Pentacam ile korneal ektazi risk değerlendirmesi.",
+        "title": "Preoperatif Refraktif Cerrahi Risk Tarama Programı | CER-AI",
+        "description": "CER-AI preoperatif refraktif cerrahi risk tarama programı: LASIK, PRK ve SMILE öncesi Pentacam, korneal ektazi riski ve doku güvenliği değerlendirmesi.",
         "about": "Refraktif cerrahi öncesi korneal ektazi risk değerlendirmesi",
         "in_language": "tr",
         "keywords": [
+            "preoperatif refraktif cerrahi risk tarama programı", "LASIK uygunluk taraması", "yapay zekâ destekli refraktif cerrahi taraması",
             "keratokonus erken tanı tarama programı", "korneal ektazi tarama programı", "refraktif cerrahi tarama programı", "LASIK tarama programı",
             "lazik tarama programı", "PRK tarama programı",
             "göz çizdirme öncesi değerlendirme", "gizli keratokonus", "subklinik keratokonus", "keratokonus teşhisine yardımcı yazılım",
@@ -121,9 +122,9 @@ _PUBLIC_PAGE_METADATA = {
     "/corneal-ectasia-risk-assessment": {
         "alternate_path": "/tr/korneal-ektazi-risk-degerlendirmesi",
         "schema_type": "MedicalWebPage",
-        "title": "Refractive Surgery Risk Analysis & Screening Software | CER-AI",
+        "title": "Preoperative Refractive Surgery Risk Screening Software | CER-AI",
         "description": (
-            "CER-AI refractive surgery risk analysis software and screening program: preoperative screening test for LASIK, PRK and SMILE, Pentacam review and corneal ectasia risk assessment."
+            "CER-AI supports LASIK, PRK and SMILE eligibility screening: AI-assisted Pentacam report reading, independent ectasia risk assessment and tissue safety review."
         ),
         "about": "Corneal ectasia risk assessment before refractive surgery",
         "keywords": [
@@ -142,6 +143,10 @@ _PUBLIC_PAGE_METADATA = {
             "refractive surgery screening program",
             "refractive surgery screening software",
             "ophthalmic preoperative assessment software",
+            "preoperative refractive surgery risk screening software",
+            "LASIK eligibility screening software",
+            "refractive surgery risk assessment program",
+            "AI-assisted refractive surgery screening software",
             "LASIK screening software", "LASIK screening program",
             "PRK screening software", "PRK screening program",
             "SMILE screening software", "SMILE ectasia risk assessment",
