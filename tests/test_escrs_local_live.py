@@ -8,7 +8,13 @@ from test_escrs_cloud import case
 
 
 @pytest.mark.skipif(os.environ.get('CERAI_ESCRS_LIVE_TEST') != '1', reason='Explicit synthetic live check only')
-def test_real_escrs_transfer_and_retention():
+def test_real_escrs_transfer_and_retention(monkeypatch):
+    original_dispatch = local._dispatch
+    def dispatch(cdp, page, command):
+        if command['kind'] == 'field-diagnostics':
+            return cdp.call('Runtime.evaluate', {'expression': "JSON.stringify({width:innerWidth,height:innerHeight,scrollY,fields:[...document.querySelectorAll('input,textarea')].map(e=>({label:[...(e.labels||[])].map(l=>l.textContent),type:e.type,value:e.value,rect:e.getBoundingClientRect().toJSON()}))})", 'returnByValue':True}, page)
+        return original_dispatch(cdp, page, command)
+    monkeypatch.setattr(local, '_dispatch', dispatch)
     payload=case()
     payload.update(initials='TEST',surgeon='CER-AI SYNTHETIC TEST',provider='local',consent_version='ESCRS-CLOUD-2026-10-17-V2')
     result=local.create_local_transfer(CloudTransfer.model_validate(payload),'synthetic-test')
@@ -17,7 +23,8 @@ def test_real_escrs_transfer_and_retention():
         assert result['verified'] and result['viewer_limit_seconds']==900
         assert len(local._request(record,{'kind':'frame'})) > 1000
         fields=local._request(record,{'kind':'fields'})
-        surgeon=next(item for item in fields if item['value']=='CER-AI SYNTHETIC TEST')
+        surgeon=next((item for item in fields if item['value']=='CER-AI SYNTHETIC TEST'), None)
+        assert surgeon is not None, local._request(record, {'kind':'field-diagnostics'})
         local._request(record,{'kind':'edit','field':surgeon['id'],'text':'CER-AI UI TEST'})
         assert any(item['value']=='CER-AI UI TEST' for item in local._request(record,{'kind':'fields'}))
         local._request(record,{'kind':'edit','field':surgeon['id'],'text':'CER-AI SYNTHETIC TEST'})
