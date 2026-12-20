@@ -16,8 +16,10 @@ def test_real_escrs_transfer_and_retention():
     try:
         assert result['verified'] and result['viewer_limit_seconds']==900
         assert len(local._request(record,{'kind':'frame'})) > 1000
-        fields=local._request(record,{'kind':'fields'})
-        surgeon=next(item for item in fields if item['value']=='CER-AI SYNTHETIC TEST')
+        # The fields endpoint intentionally returns only controls inside the
+        # mobile viewport. Transfer preparation can leave the page scrolled;
+        # search visible positions without relaxing the transferred-value check.
+        surgeon=find_visible_field(record, 'CER-AI SYNTHETIC TEST')
         local._request(record,{'kind':'edit','field':surgeon['id'],'text':'CER-AI UI TEST'})
         assert any(item['value']=='CER-AI UI TEST' for item in local._request(record,{'kind':'fields'}))
         local._request(record,{'kind':'edit','field':surgeon['id'],'text':'CER-AI SYNTHETIC TEST'})
@@ -35,6 +37,18 @@ def test_real_escrs_transfer_and_retention():
             break
         sleep(.1)
     assert record.view_id not in local._sessions
+
+
+def find_visible_field(record, value):
+    local._request(record, {'kind': 'scroll', 'delta': -1600})
+    for _ in range(8):
+        sleep(.25)  # Allow responsive reflow / wheel scrolling to settle.
+        fields = local._request(record, {'kind': 'fields'})
+        match = next((item for item in fields if item['value'] == value), None)
+        if match is not None:
+            return match
+        local._request(record, {'kind': 'scroll', 'delta': 400})
+    raise AssertionError('Transferred synthetic surgeon value was not found in the mobile viewport')
 
 
 def verify_mobile_viewer(record):
