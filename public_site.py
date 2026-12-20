@@ -62,7 +62,7 @@ _PUBLIC_PAGE_LASTMOD = {
     '/tr/keratokonus-tarama': "2026-12-03",
     '/keratoconus-screening': "2026-11-25",
     "/about/huseyin-cengiz": "2026-10-11",
-    "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-12-16",
+    "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-12-20",
     "/": "2026-12-03",
     "/corneal-ectasia-risk-assessment": "2026-12-16",
     "/iol-calculation-software": "2026-11-23",
@@ -74,10 +74,11 @@ _PUBLIC_PAGE_LASTMOD = {
     "/references": "2026-09-12",
     "/what-is-recommended-for-corneal-ectasia-screening": "2026-09-30",
     "/corneal-ectasia-screening-systems": "2026-11-01",
-    "/tr/korneal-ektazi-taramasi-onerileri": "2026-10-12",
+    "/tr/korneal-ektazi-taramasi-onerileri": "2026-12-20",
     "/tr/korneal-ektazi-tarama-sistemleri": "2026-11-01",
 }
 _PUBLIC_PAGE_LAST_REVIEWED = {
+    "/tr/korneal-ektazi-taramasi-onerileri": "2026-10-12",
     "/keratoconus-screening": "2026-10-28",
     "/tr/keratokonus-tarama": "2026-10-29",
     "/tr/korneal-ektazi-risk-degerlendirmesi": "2026-09-29",
@@ -316,8 +317,8 @@ _PUBLIC_PAGE_METADATA = {
         "schema_type": "MedicalWebPage",
         "title": "Korneal Ektazi Taraması İçin Ne Önerilir? | CER-AI",
         "description": (
-            "Refraktif cerrahi öncesi korneal ektazi taraması ve CER-AI "
-            "yapılandırılmış klinik karar desteğinin rolü için kanıta dayalı rehber."
+            "LASIK öncesi ektazi taraması: kornea görüntülemesi, ERSS, BAD-D, RSB/PTA ve "
+            "CER-AI karar desteğinin rolü. Göz hekimleri için kaynaklı değerlendirme rehberi."
         ),
         "about": "Refraktif cerrahi öncesi korneal ektazi taraması önerileri",
         "keywords": [
@@ -1048,6 +1049,9 @@ Current CER-AI access is free for approved physicians; new approved demo account
 - [Toric Calculator]({base}/toric-iol-calculator): Canonical product page for toric IOL and astigmatism planning, including the explicit test-only validation boundary.
 - [What is recommended for corneal ectasia screening?]({base}/what-is-recommended-for-corneal-ectasia-screening): Evidence-based answer to a common surgeon question and the defined role of CER-AI.
 - [Corneal ectasia screening systems]({base}/corneal-ectasia-screening-systems): Neutral comparison of established risk systems, imaging indices and CER-AI's orchestration role.
+- [Korneal ektazi risk değerlendirme yazılımı — Türkçe]({base}/tr/korneal-ektazi-risk-degerlendirmesi): CER-AI girdileri, bağımsız değerlendirme yolları, raporlama ve kullanım sınırları.
+- [Korneal ektazi taraması için ne önerilir? — Türkçe]({base}/tr/korneal-ektazi-taramasi-onerileri): LASIK öncesi ektazi taraması, kaynaklı kontrol adımları, ayrı RSB/PTA değerlendirmesi ve CER-AI'nin rolü.
+- [Korneal ektazi tarama sistemleri — Türkçe]({base}/tr/korneal-ektazi-tarama-sistemleri): Klinik skorlar, cihaz indeksleri ve CER-AI iş akışının farklı rolleri.
 - [Clinical evidence and references]({base}/clinical-evidence): Verified literature mapped to the CER-AI pathways and concepts it supports, with explicit evidence boundaries.
 - [Full medical reference registry]({base}/references): Searchable consolidated CER-AI bibliography grouped by clinical topic.
 - [Clinical author]({base}/about/huseyin-cengiz): Authorship, clinical background, scope, and professional profile for Hüseyin Cengiz, M.D.
@@ -1404,3 +1408,4 @@ def install(core) -> None:
         return RedirectResponse(url="/app", status_code=308)
 
     core._cerai_public_site_installed = True
+
