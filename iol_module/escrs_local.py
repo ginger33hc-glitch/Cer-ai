@@ -99,6 +99,22 @@ def _dispatch(cdp, page, command):
                                             'deltaX':0,'deltaY':command['delta']}, page)
 
 
+def _restore_viewport_start(cdp, page):
+    """Start the resized viewer at the form header, after responsive reflow."""
+    result = cdp.call('Runtime.evaluate', {
+        'expression': """(async () => {
+          await new Promise(requestAnimationFrame);
+          window.scrollTo({top:0, left:0, behavior:'instant'});
+          await new Promise(requestAnimationFrame);
+          return {x:window.scrollX, y:window.scrollY};
+        })()""",
+        'awaitPromise': True, 'returnByValue': True,
+    }, page)
+    position = result.get('result', {}).get('value')
+    if result.get('exceptionDetails') or position != {'x': 0, 'y': 0}:
+        raise ValueError('ESCRS viewer starting position could not be confirmed')
+
+
 def _worker(record, case):
     process = None
     try:
@@ -124,6 +140,7 @@ def _worker(record, case):
                     page = _prepare(cdp, case)
                     cdp.call('Emulation.setDeviceMetricsOverride', {'width':WIDTH,'height':HEIGHT,
                              'deviceScaleFactor':1,'mobile':True}, page)
+                    _restore_viewport_start(cdp, page)
                     if record.stop.is_set():
                         raise TimeoutError('Cancelled')
                     record.expires = monotonic()+VIEWER_SECONDS
