@@ -557,5 +557,7 @@ def test_refractive_screening_search_intent(public_app, path, title, phrases):
         assert phrase.casefold() in html.casefold()
     schema = json.loads(re.search(r'<script id="cerai-page-discovery" type="application/ld\+json">(.*?)</script>', html, re.S)[1])
     assert schema["name"] == title
-    assert schema["dateModified"] == "2026-12-16"
-    assert f"<loc>https://cer-ai.com{path}</loc><lastmod>2026-12-16</lastmod>" in sitemap.text
+    expected_date = "2026-12-20" if path.startswith("/tr/") else "2026-12-16"
+    assert schema["dateModified"] == expected_date
+    assert f"<loc>https://cer-ai.com{path}</loc><lastmod>{expected_date}</lastmod>" in sitemap.text
+
