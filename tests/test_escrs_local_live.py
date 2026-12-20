@@ -12,7 +12,7 @@ def test_real_escrs_transfer_and_retention(monkeypatch):
     original_dispatch = local._dispatch
     def dispatch(cdp, page, command):
         if command['kind'] == 'field-diagnostics':
-            return cdp.call('Runtime.evaluate', {'expression': "JSON.stringify({width:innerWidth,height:innerHeight,scrollY,fields:[...document.querySelectorAll('input,textarea')].map(e=>({label:[...(e.labels||[])].map(l=>l.textContent),type:e.type,value:e.value,rect:e.getBoundingClientRect().toJSON()}))})", 'returnByValue':True}, page)
+            return cdp.call('Runtime.evaluate', {'expression': "JSON.stringify({width:innerWidth,height:innerHeight,scrollY,surgeon:[...document.querySelectorAll('input')].filter(e=>[...(e.labels||[])].some(l=>l.textContent.trim()==='Surgeon')).map(e=>({rect:e.getBoundingClientRect().toJSON()}))})", 'returnByValue':True}, page)
         return original_dispatch(cdp, page, command)
     monkeypatch.setattr(local, '_dispatch', dispatch)
     payload=case()
