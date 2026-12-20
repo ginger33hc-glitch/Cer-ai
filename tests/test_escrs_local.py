@@ -111,3 +111,26 @@ def test_inline_field_edit_validation():
     assert local._input({'kind':'edit','field':'12','text':''})=={'kind':'edit','field':'12','text':''}
     for payload in ({'kind':'edit','field':'1]','text':'x'}, {'kind':'edit','field':'2','text':'x'*501}):
         with pytest.raises(HTTPException): local._input(payload)
+
+
+def test_viewer_start_position_is_verified_after_resize():
+    calls = []
+    def call(*args):
+        calls.append(args)
+        return {'result': {'value': {'x': 0, 'y': 0}}}
+    local._restore_viewport_start(SimpleNamespace(call=call), 'page')
+    assert calls[0][0] == 'Runtime.evaluate'
+    assert calls[0][1]['awaitPromise'] is True
+    assert calls[0][2] == 'page'
+
+
+@pytest.mark.parametrize('result', [
+    {'result': {'value': {'x': 0, 'y': 1880}}},
+    {'result': {'value': {'x': 10, 'y': 0}}},
+    {'result': {'value': None}},
+    {'exceptionDetails': {'text': 'reflow failed'}},
+])
+def test_unconfirmed_viewer_start_cannot_be_reported_ready(result):
+    cdp = SimpleNamespace(call=lambda *args: result)
+    with pytest.raises(ValueError, match='starting position'):
+        local._restore_viewport_start(cdp, 'page')
